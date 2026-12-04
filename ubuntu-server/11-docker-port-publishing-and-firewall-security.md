@@ -3,12 +3,12 @@
 **Sessions:** November 20, 2026, and December 3, 2026 (terminal timestamps may be UTC)  
 **Project:** HomeLab-Learning  
 **Host:** Trigkey mini PC running Proxmox VE 9.2.26  
-**VM:** 100, Ubuntu Server 26.04.1 LTS (\`ubuntu-server\`)  
-**Ubuntu LAN IP:** \`192.168.1.22/24\`  
-**Application:** Nginx in Docker (\`lab-web\`)  
+**VM:** 100, Ubuntu Server 26.04.1 LTS (`ubuntu-server`)  
+**Ubuntu LAN IP:** `192.168.1.22/24`  
+**Application:** Nginx in Docker (`lab-web`)  
 **Status:** Port publishing, SSH access after enabling UFW, and Docker firewall inspection tested successfully
 
-> **Scope:** This document records observed lab commands, results, explanations, and security limitations. Commands shown for inspecting rules do not modify the firewall. No custom \`DOCKER-USER\` filtering rules were added during this session.
+> **Scope:** This document records observed lab commands, results, explanations, and security limitations. Commands shown for inspecting rules do not modify the firewall. No custom `DOCKER-USER` filtering rules were added during this session.
 
 ---
 
@@ -30,12 +30,12 @@ Relevant addresses:
 
 | System | Address / port | Purpose |
 |---|---|---|
-| Proxmox management | \`192.168.1.200:8006\` | Hypervisor administration and VM console |
-| Ubuntu VM 100 | \`192.168.1.22\` | Docker host and SSH server |
-| Windows laptop, observed | \`192.168.1.21\` | SSH client and web browser |
-| Docker bridge, \`docker0\` | \`172.17.0.1/16\` | Docker's internal network |
-| Nginx container, observed | \`172.17.0.2:80\` | Container web server |
-| Published Nginx endpoint | \`192.168.1.22:8080\` | Home LAN web access |
+| Proxmox management | `192.168.1.200:8006` | Hypervisor administration and VM console |
+| Ubuntu VM 100 | `192.168.1.22` | Docker host and SSH server |
+| Windows laptop, observed | `192.168.1.21` | SSH client and web browser |
+| Docker bridge, `docker0` | `172.17.0.1/16` | Docker's internal network |
+| Nginx container, observed | `172.17.0.2:80` | Container web server |
+| Published Nginx endpoint | `192.168.1.22:8080` | Home LAN web access |
 
 Container IPs and process IDs are observations from this session, not permanent identifiers.
 
@@ -47,7 +47,7 @@ Executed on Ubuntu:
 sudo docker port lab-web
 ~~~
 
-**Observed:** No output. The original \`lab-web\` container had no published host port.
+**Observed:** No output. The original `lab-web` container had no published host port.
 
 Checked whether Ubuntu already had a listening TCP socket on port 8080:
 
@@ -61,26 +61,26 @@ Command components:
 
 | Component | Meaning |
 |---|---|
-| \`ss\` | Socket inspection utility |
-| \`-l\` | Listening sockets |
-| \`-t\` | TCP |
-| \`-n\` | Numeric IP addresses and port numbers |
-| \`sport = :8080\` | Match local/source port 8080 in the socket listing |
+| `ss` | Socket inspection utility |
+| `-l` | Listening sockets |
+| `-t` | TCP |
+| `-n` | Numeric IP addresses and port numbers |
+| `sport = :8080` | Match local/source port 8080 in the socket listing |
 
 A free TCP port avoids conflicts when publishing a container port.
 
 ## 3. Recreating Nginx with a published port
 
-Port publishing cannot be added to an existing Docker container using \`docker update\`. The practice container had no custom persistent data, so it was stopped and removed:
+Port publishing cannot be added to an existing Docker container using `docker update`. The practice container had no custom persistent data, so it was stopped and removed:
 
 ~~~bash
 sudo docker stop lab-web
 sudo docker rm lab-web
 ~~~
 
-Each command returned \`lab-web\`.
+Each command returned `lab-web`.
 
-**Important:** Removing the container removes its writable container layer, not the downloaded \`nginx:alpine\` image. Do not do this with important unbacked-up application data.
+**Important:** Removing the container removes its writable container layer, not the downloaded `nginx:alpine` image. Do not do this with important unbacked-up application data.
 
 Created the replacement container:
 
@@ -92,13 +92,13 @@ sudo docker run -d --name lab-web --restart unless-stopped -p 192.168.1.22:8080:
 
 | Component | Meaning |
 |---|---|
-| \`run\` | Create and start a container |
-| \`-d\` | Detached/background mode |
-| \`--name lab-web\` | Set container name |
-| \`--restart unless-stopped\` | Automatic restart except after an intentional stop |
-| \`-p\` | Publish a host port to a container port |
-| \`192.168.1.22:8080:80\` | Bind Ubuntu LAN address, host port 8080, to container TCP port 80 |
-| \`nginx:alpine\` | Nginx container image |
+| `run` | Create and start a container |
+| `-d` | Detached/background mode |
+| `--name lab-web` | Set container name |
+| `--restart unless-stopped` | Automatic restart except after an intentional stop |
+| `-p` | Publish a host port to a container port |
+| `192.168.1.22:8080:80` | Bind Ubuntu LAN address, host port 8080, to container TCP port 80 |
+| `nginx:alpine` | Nginx container image |
 
 Verified publishing:
 
@@ -168,13 +168,13 @@ Interpretation:
 
 | Log detail | Meaning |
 |---|---|
-| \`192.168.1.21\` | The browser client's LAN address |
-| \`GET /\` | Request for the website's root path |
-| \`200\` | Homepage request succeeded |
-| \`896\` | Response body bytes in this access log |
-| \`GET /favicon.ico\` | Browser requested a tab icon |
-| \`404\` | Icon file was not present |
-| \`+0000\` | Log timestamps use UTC offset +00:00 |
+| `192.168.1.21` | The browser client's LAN address |
+| `GET /` | Request for the website's root path |
+| `200` | Homepage request succeeded |
+| `896` | Response body bytes in this access log |
+| `GET /favicon.ico` | Browser requested a tab icon |
+| `404` | Icon file was not present |
+| `+0000` | Log timestamps use UTC offset +00:00 |
 
 A favicon 404 does **not** indicate a failure of the homepage, Docker port publishing, or LAN connectivity.
 
@@ -192,9 +192,9 @@ Observed:
 LISTEN  0  4096  192.168.1.22:8080  0.0.0.0:*
 ~~~
 
-The **Local Address** column identifies the bound address. The peer \`0.0.0.0:*\` on a listening socket does not indicate a bind on every interface.
+The **Local Address** column identifies the bound address. The peer `0.0.0.0:*` on a listening socket does not indicate a bind on every interface.
 
-Added \`-p\` to identify the owning process:
+Added `-p` to identify the owning process:
 
 ~~~bash
 sudo ss -ltnp '( sport = :8080 )'
@@ -208,11 +208,11 @@ users:(("docker-proxy",pid=3246,fd=8))
 
 | Field | Meaning |
 |---|---|
-| \`docker-proxy\` | Docker's user-space port publishing proxy |
-| \`pid=3246\` | Process ID at time of test |
-| \`fd=8\` | Open file descriptor referring to the socket |
+| `docker-proxy` | Docker's user-space port publishing proxy |
+| `pid=3246` | Process ID at time of test |
+| `fd=8` | Open file descriptor referring to the socket |
 
-Docker also installs kernel NAT/filter rules; the presence of \`docker-proxy\` does not mean every packet must necessarily pass through the proxy process.
+Docker also installs kernel NAT/filter rules; the presence of `docker-proxy` does not mean every packet must necessarily pass through the proxy process.
 
 ## 7. Inspecting Linux process ancestry
 
@@ -263,7 +263,7 @@ Used a process tree:
 pstree -p 1183
 ~~~
 
-The tree showed \`docker-proxy(3246)\` below \`dockerd(1183)\` and threads in braces, for example \`{docker-proxy}(3247)\`.
+The tree showed `docker-proxy(3246)` below `dockerd(1183)` and threads in braces, for example `{docker-proxy}(3247)`.
 
 Checked the proxy's threads:
 
@@ -271,7 +271,7 @@ Checked the proxy's threads:
 ps -T -p 3246
 ~~~
 
-Observed one PID (\`3246\`) with thread IDs/SPIDs \`3246\` through \`3252\`.
+Observed one PID (`3246`) with thread IDs/SPIDs `3246` through `3252`.
 
 **Lesson:** Threads share a process but have their own thread IDs. A process tree helps connect an unfamiliar network listener to the service responsible for it.
 
@@ -295,7 +295,7 @@ Examined netfilter rules despite UFW being inactive:
 sudo nft list ruleset
 ~~~
 
-Observed Docker-managed \`ip nat\` and \`ip filter\` tables, including DNAT and forwarding chains. Some tables carried warnings that they were managed through \`iptables-nft\`; those warnings were informational and did not indicate a failed inspection.
+Observed Docker-managed `ip nat` and `ip filter` tables, including DNAT and forwarding chains. Some tables carried warnings that they were managed through `iptables-nft`; those warnings were informational and did not indicate a failed inspection.
 
 **Lesson:** Inactive UFW does not imply the Linux host has no active firewall or NAT rules.
 
@@ -336,7 +336,7 @@ DEFAULT_APPLICATION_POLICY="SKIP"
 | FORWARD DROP | Deny forwarded traffic unless other applicable rules allow it |
 | APPLICATION SKIP | Default UFW application-profile policy setting; not a general packet filter |
 
-The \`^\` character in \`grep\` anchors the pattern to the start of the line.
+The `^` character in `grep` anchors the pattern to the start of the line.
 
 At this point these were configured defaults; UFW was not yet enabled.
 
@@ -348,7 +348,7 @@ Before changing an active firewall, confirmed that the Proxmox VM console was ac
 https://192.168.1.200:8006
 ~~~
 
-Selected VM 100 and opened its **Console**. Successfully logged in as \`jansen\`. The console provides a recovery path if network SSH is interrupted.
+Selected VM 100 and opened its **Console**. Successfully logged in as `jansen`. The console provides a recovery path if network SSH is interrupted.
 
 Created an allow rule for inbound SSH:
 
@@ -460,7 +460,7 @@ This is a significant security lesson: Docker manages NAT and FORWARD-chain rule
 
 ## 14. Docker DNAT rule: host port to container port
 
-Earlier \`sudo nft list ruleset\` output showed a Docker-managed NAT rule equivalent to:
+Earlier `sudo nft list ruleset` output showed a Docker-managed NAT rule equivalent to:
 
 ~~~text
 ip daddr 192.168.1.22 iifname != "docker0" tcp dport 8080 dnat to 172.17.0.2:80
@@ -470,10 +470,10 @@ Key terms:
 
 | Component | Meaning |
 |---|---|
-| \`ip daddr 192.168.1.22\` | Match destination Ubuntu LAN IP |
-| \`iifname != "docker0"\` | Match incoming interface other than Docker's bridge |
-| \`tcp dport 8080\` | Match destination TCP port 8080 |
-| \`dnat to 172.17.0.2:80\` | Rewrite destination to container IP and port |
+| `ip daddr 192.168.1.22` | Match destination Ubuntu LAN IP |
+| `iifname != "docker0"` | Match incoming interface other than Docker's bridge |
+| `tcp dport 8080` | Match destination TCP port 8080 |
+| `dnat to 172.17.0.2:80` | Rewrite destination to container IP and port |
 
 **DNAT** is *Destination Network Address Translation*: it changes where a packet is addressed.
 
@@ -498,7 +498,7 @@ Chain DOCKER-USER (1 references)
 
 There were **no custom rules** in this chain.
 
-The \`(1 references)\` notation means another chain refers to it; it does not mean this chain contains one rule.
+The `(1 references)` notation means another chain refers to it; it does not mean this chain contains one rule.
 
 ### 15.2 DOCKER-FORWARD
 
@@ -515,7 +515,7 @@ Observed targets and packet counters:
 12 2372 ACCEPT           all -- docker0 *
 ~~~
 
-The first three rules dispatch evaluation to other Docker chains. The final rule permits matching traffic arriving **from** \`docker0\` if earlier rules do not decide its fate.
+The first three rules dispatch evaluation to other Docker chains. The final rule permits matching traffic arriving **from** `docker0` if earlier rules do not decide its fate.
 
 Counters measure matching packets/bytes at the time of inspection and are not fixed values.
 
@@ -532,7 +532,7 @@ pkts bytes target  prot opt in out      source      destination
 2    104   DOCKER  all  --  *  docker0  0.0.0.0/0   0.0.0.0/0
 ~~~
 
-Traffic leaving through \`docker0\` is sent to the \`DOCKER\` filtering chain for evaluation.
+Traffic leaving through `docker0` is sent to the `DOCKER` filtering chain for evaluation.
 
 ### 15.4 DOCKER
 
@@ -550,10 +550,10 @@ pkts bytes target  prot in        out       destination   destination port
 
 Interpretation:
 
-- **ACCEPT:** Permits matching TCP traffic headed to \`172.17.0.2:80\` through \`docker0\`.
+- **ACCEPT:** Permits matching TCP traffic headed to `172.17.0.2:80` through `docker0`.
 - **DROP:** Discards other matching forwarded traffic from outside the bridge if it reaches this rule.
-- \`!docker0\`: Interface is **not** \`docker0\`.
-- \`tcp dpt:80\`: Destination TCP port **80**, because the host port \`8080\` was already translated by DNAT.
+- `!docker0`: Interface is **not** `docker0`.
+- `tcp dpt:80`: Destination TCP port **80**, because the host port `8080` was already translated by DNAT.
 
 The ACCEPT rule is specific to this container destination and port; it does not automatically expose every container's port 80.
 
@@ -610,9 +610,9 @@ This is intentionally simplified: connection state, rule order, NAT, and other h
 3. **Nginx was still reachable from the Windows laptop via 192.168.1.22:8080**, despite no UFW port 8080 allow rule.
 4. **Docker's published-port NAT and filter rules were inspected and confirmed.**
 5. **No custom DOCKER-USER firewall restrictions were added.**
-6. **SSH's current UFW allow rule is broad** (\`Anywhere\`), although reachability is also constrained by the network path and SSH still requires authentication.
+6. **SSH's current UFW allow rule is broad** (`Anywhere`), although reachability is also constrained by the network path and SSH still requires authentication.
 7. No public router port forwarding was configured during these exercises. This is **not** a full external-exposure audit.
-8. Avoid directly editing Docker-managed \`iptables-nft\` chains without understanding their ownership and persistence.
+8. Avoid directly editing Docker-managed `iptables-nft` chains without understanding their ownership and persistence.
 
 ### Outstanding work
 
@@ -626,12 +626,12 @@ This is intentionally simplified: connection state, rule order, NAT, and other h
 
 When diagnosing a published container service:
 
-1. Confirm the container runs: \`sudo docker ps\`.
-2. Confirm host port publication: \`sudo docker port lab-web\`.
-3. Inspect listening sockets/processes: \`sudo ss -ltnp '( sport = :8080 )'\`.
-4. Check application output: \`sudo docker logs --tail 15 lab-web\`.
+1. Confirm the container runs: `sudo docker ps`.
+2. Confirm host port publication: `sudo docker port lab-web`.
+3. Inspect listening sockets/processes: `sudo ss -ltnp '( sport = :8080 )'`.
+4. Check application output: `sudo docker logs --tail 15 lab-web`.
 5. Test from the actual client (Windows browser or another HTTP client).
-6. Inspect UFW status: \`sudo ufw status verbose\`.
+6. Inspect UFW status: `sudo ufw status verbose`.
 7. Inspect relevant Docker-managed NAT/filter rules **read-only** before changing anything.
 8. Keep a separate Proxmox VM console available while adjusting firewall policy.
 
@@ -641,11 +641,11 @@ When diagnosing a published container service:
 
 - [x] Verified initial container had no published port.
 - [x] Checked host TCP 8080 was available.
-- [x] Recreated Nginx with \`192.168.1.22:8080:80\` and \`unless-stopped\`.
+- [x] Recreated Nginx with `192.168.1.22:8080:80` and `unless-stopped`.
 - [x] Loaded Nginx from Windows.
 - [x] Examined HTTP 200 and favicon 404 logs.
-- [x] Identified listening \`docker-proxy\` process.
-- [x] Traced \`systemd\` → \`dockerd\` → \`docker-proxy\`.
+- [x] Identified listening `docker-proxy` process.
+- [x] Traced `systemd` → `dockerd` → `docker-proxy`.
 - [x] Identified proxy threads.
 - [x] Inspected inactive UFW and existing Docker netfilter rules.
 - [x] Inspected UFW default policies.
